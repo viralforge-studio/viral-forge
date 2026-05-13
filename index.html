@@ -3,175 +3,831 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Viral Forge</title>
+  <title>Viral Forge | AI Creativity Lab</title>
+  <meta name="description" content="AI creativity, automation experiments, and short-form content forged from prompts, tools, and ideas.">
   <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #080b12;
-      color: #f5f7fb;
-      line-height: 1.6;
+    :root {
+      /* Palette */
+      --bg: #050b12;
+      --bg-deep: #02060a;
+      --panel: rgba(13, 20, 30, 0.75);
+      --panel-hover: rgba(18, 28, 40, 0.85);
+      --line: rgba(141, 183, 210, 0.12);
+      --line-strong: rgba(141, 183, 210, 0.25);
+      --text: #eef3f8;
+      --text-secondary: #b0c4d6;
+      --accent: #7ce0ff;
+      --accent-glow: rgba(124, 224, 255, 0.15);
+      --accent-strong: #2ab6ff;
+      --highlight: #ffd37a;
+      --highlight-glow: rgba(255, 211, 122, 0.15);
+      
+      /* Effects */
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.2);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
+      --glass-blur: blur(16px);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
     }
 
-    header {
-      padding: 80px 20px;
-      text-align: center;
-      background: linear-gradient(135deg, #111827, #1f2937, #0f172a);
+    /* Reset & Base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      line-height: 1.6;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(42, 182, 255, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(255, 211, 122, 0.06), transparent 25%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Grid Overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, transparent 80%);
+      z-index: -1;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    /* Layout Utilities */
+    .shell {
+      width: min(1200px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    /* Typography */
+    h1, h2, h3 {
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    p {
+      margin-top: 0;
+      color: var(--text-secondary);
+    }
+
+    /* Components: Buttons */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 52px;
+      padding: 0 28px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+    }
+
+    .button:active {
+      transform: translateY(0);
+    }
+
+    .button-primary {
+      color: #050b12;
+      background: linear-gradient(135deg, var(--accent), #bdf4ff);
+      box-shadow: 0 8px 24px rgba(42, 182, 255, 0.25);
+    }
+
+    .button-primary:hover {
+      box-shadow: 0 12px 32px rgba(42, 182, 255, 0.35);
+      filter: brightness(1.05);
+    }
+
+    .button-secondary {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+      border-color: var(--line-strong);
+      backdrop-filter: blur(4px);
+    }
+
+    .button-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--accent);
+    }
+
+    /* Components: Cards & Panels */
+    .glass-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--panel);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+    }
+
+    /* Header / Hero */
+    .hero {
+      padding: 40px 0 80px;
+    }
+
+    .hero-panel {
+      position: relative;
+      overflow: hidden;
+      padding: 32px;
+    }
+
+    /* Ambient Glow in Hero */
+    .hero-panel::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -20%;
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+      opacity: 0.6;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 60px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #050b12;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(42, 182, 255, 0.3);
+    }
+
+    .top-links {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .top-link {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      position: relative;
+    }
+
+    .top-link:hover {
+      color: var(--accent);
+    }
+
+    .top-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .top-link:hover::after {
+      width: 100%;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      margin-bottom: 24px;
+      border: 1px solid rgba(124, 224, 255, 0.2);
+      border-radius: 999px;
+      background: rgba(124, 224, 255, 0.05);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--highlight);
+      box-shadow: 0 0 8px var(--highlight);
     }
 
     h1 {
-      font-size: 48px;
-      margin-bottom: 12px;
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      line-height: 0.95;
+      margin-bottom: 24px;
+      background: linear-gradient(180deg, #fff, #b0c4d6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .tagline {
-      font-size: 22px;
-      color: #cbd5e1;
-      max-width: 760px;
-      margin: 0 auto;
+      max-width: 600px;
+      font-size: clamp(1.1rem, 2vw, 1.25rem);
+      margin-bottom: 32px;
+      line-height: 1.5;
     }
 
-    .button {
-      display: inline-block;
-      margin-top: 28px;
-      padding: 14px 24px;
-      border-radius: 999px;
-      background: #38bdf8;
-      color: #020617;
-      text-decoration: none;
-      font-weight: bold;
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .hero-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .spotlight {
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    .spotlight-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .spotlight-value {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .spotlight p {
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    /* Sections General */
+    main {
+      padding-bottom: 60px;
     }
 
     section {
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 64px 20px;
+      padding: 60px 0;
+      border-top: 1px solid transparent;
+    }
+
+    .section-intro {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 40px;
+      margin-bottom: 40px;
+      align-items: end;
     }
 
     h2 {
-      font-size: 32px;
-      margin-bottom: 16px;
-      color: #7dd3fc;
+      font-size: clamp(2rem, 4vw, 2.5rem);
+      margin-bottom: 12px;
     }
 
-    .cards {
+    .section-kicker {
+      text-align: right;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      font-style: italic;
+      opacity: 0.8;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 20px;
-      margin-top: 28px;
     }
 
     .card {
-      background: #111827;
-      border: 1px solid #243244;
-      border-radius: 20px;
-      padding: 24px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--line-strong);
+      background: var(--panel-hover);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-label {
+      display: inline-block;
+      margin-bottom: 16px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(124, 224, 255, 0.1);
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      width: fit-content;
     }
 
     .card h3 {
-      margin-top: 0;
-      color: #facc15;
+      font-size: 1.25rem;
+      margin-bottom: 12px;
     }
 
-    footer {
+    .card p {
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    /* Promise Section */
+    .promise-card {
+      padding: 40px;
+      background: linear-gradient(135deg, rgba(255, 211, 122, 0.05), rgba(42, 182, 255, 0.05));
+      border: 1px solid var(--line-strong);
       text-align: center;
-      padding: 36px 20px;
-      color: #94a3b8;
-      border-top: 1px solid #1e293b;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .promise-card h3 {
+      color: var(--highlight);
+      margin-bottom: 16px;
+      font-size: 1.5rem;
+    }
+
+    .promise-card p {
+      font-size: 1.1rem;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    /* Viewer Grid */
+    .viewer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .info-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .info-list li {
+      padding-left: 24px;
+      position: relative;
+      color: var(--text-secondary);
+    }
+
+    .info-list li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    /* Social Grid */
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .social-panel {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 200px;
+    }
+
+    .social-panel h3 {
+      margin: 12px 0;
+      font-size: 1.2rem;
+    }
+
+    .social-link {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      text-align: center;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .social-link:hover {
+      background: var(--accent);
+      color: #050b12;
+      border-color: var(--accent);
+    }
+
+    /* Footer */
+    footer {
+      padding: 40px 0;
+      border-top: 1px solid var(--line);
+      margin-top: 40px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-grid,
+      .section-intro,
+      .viewer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-kicker {
+        text-align: left;
+        margin-top: 8px;
+      }
+      
+      .hero-panel {
+        padding: 24px;
+      }
+      
+      h1 {
+        font-size: 3.5rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .shell {
+        width: calc(100% - 32px);
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .top-links {
+        width: 100%;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      
+      .top-link {
+        font-size: 0.75rem;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+      }
+
+      .button {
+        width: 100%;
+      }
+      
+      .promise-card {
+        padding: 24px;
+      }
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <h1>Viral Forge</h1>
-    <p class="tagline">
-      AI video automation, built carefully. Master prompts manually first.
-      Automate only after the creative formula works.
-    </p>
-    <a class="button" href="#workflow">See the 3-Gate Workflow</a>
+  <header class="hero">
+    <div class="shell">
+      <div class="hero-panel glass-panel">
+        
+        <!-- Navigation / Top Bar -->
+        <div class="topbar">
+          <div class="brand">
+            <span class="brand-mark">VF</span>
+            <span>Viral Forge</span>
+          </div>
+          <nav class="top-links">
+            <a class="top-link" href="#">YouTube</a>
+            <a class="top-link" href="https://www.instagram.com/viralforgelab/" target="_blank" rel="noreferrer">Instagram</a>
+            <a class="top-link" href="https://www.tiktok.com/@viralforgelab07" target="_blank" rel="noreferrer">TikTok</a>
+            <a class="top-link" href="https://github.com/viralforge-studio/viral-forge" target="_blank" rel="noreferrer">GitHub</a>
+          </nav>
+        </div>
+
+        <!-- Hero Content -->
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow">AI Creativity Lab</span>
+            <h1>Viral Forge</h1>
+            <p class="tagline">
+              AI creativity. Automation experiments. Short-form content forged
+              from prompts, tools, and ideas.
+            </p>
+
+            <div class="hero-actions">
+              <a class="button button-primary" href="#">Watch the Channel</a>
+              <a class="button button-secondary" href="#mission">Explore Mission</a>
+            </div>
+          </div>
+
+          <div class="hero-stack">
+            <div class="spotlight">
+              <span class="spotlight-label">What to expect</span>
+              <p class="spotlight-value">Creative Tests</p>
+              <p>Videos, prompt ideas, tool experiments, and practical lessons for builders.</p>
+            </div>
+            <div class="spotlight">
+              <span class="spotlight-label">Core Philosophy</span>
+              <p class="spotlight-value">Human Taste Wins</p>
+              <p>The future isn't just better tools. It's sharper ideas and stronger creative systems.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
   </header>
 
-  <section>
-    <h2>What is Viral Forge?</h2>
-    <p>
-      Viral Forge is a creator workflow for building short-form AI videos with
-      human review gates before spending video-generation credits.
-    </p>
-    <p>
-      The system starts with manual prompt mastery, then grows into an automated
-      n8n pipeline using low-cost AI logic and Kling video generation.
-    </p>
-  </section>
+  <main class="shell">
+    
+    <!-- Mission Section -->
+    <section id="mission" aria-labelledby="about-title">
+      <div class="section-intro">
+        <div>
+          <h2 id="about-title">About Viral Forge</h2>
+          <p>
+            Viral Forge explores how AI tools can help creators turn ideas into
+            videos, visuals, scripts, experiments, and digital systems.
+          </p>
+        </div>
+        <p class="section-kicker">Public-facing ideas, experiments, and creative momentum.</p>
+      </div>
 
-  <section id="workflow">
-    <h2>The 3-Gate Workflow</h2>
-    <div class="cards">
-      <div class="card">
-        <h3>Gate 1: Idea Selection</h3>
-        <p>
-          AI generates viral hooks and concepts. The creator selects one,
-          regenerates, or cancels.
+      <div class="glass-panel" style="padding: 32px;">
+        <p style="font-size: 1.1rem; max-width: 800px;">
+          This channel is for people who want to understand what AI can
+          actually do for creative work. We test concepts, explore tools, and
+          turn abstract ideas into content that feels useful, watchable, and
+          worth learning from.
         </p>
       </div>
+    </section>
 
-      <div class="card">
-        <h3>Gate 2: Script & Scene Review</h3>
+    <!-- What We Create -->
+    <section aria-labelledby="create-title">
+      <div class="section-intro">
+        <div>
+          <h2 id="create-title">What We Create</h2>
+          <p>A mix of short-form experiments, creative systems thinking, and practical AI exploration.</p>
+        </div>
+        <p class="section-kicker">Built for creators who care about output, not just hype.</p>
+      </div>
+
+      <div class="cards-grid">
+        <article class="glass-panel card">
+          <span class="card-label">Format 01</span>
+          <h3>AI Video Experiments</h3>
+          <p>Short-form videos testing what AI can create, remix, and visualize.</p>
+        </article>
+
+        <article class="glass-panel card">
+          <span class="card-label">Format 02</span>
+          <h3>Prompt Craft</h3>
+          <p>Practical prompt ideas, creative tests, and lessons from experimentation.</p>
+        </article>
+
+        <article class="glass-panel card">
+          <span class="card-label">Format 03</span>
+          <h3>Creator Automation</h3>
+          <p>Simple ways creators can use tools to save time and build repeatable systems.</p>
+        </article>
+
+        <article class="glass-panel card">
+          <span class="card-label">Format 04</span>
+          <h3>Future Tools</h3>
+          <p>Exploring new AI apps, creative workflows, and automation trends.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Promise Section -->
+    <section aria-labelledby="promise-title">
+      <div class="section-intro">
+        <div>
+          <h2 id="promise-title">Channel Promise</h2>
+          <p>Honest experimentation over empty futurism.</p>
+        </div>
+      </div>
+
+      <div class="glass-panel promise-card">
+        <h3>Built on real creative discipline</h3>
         <p>
-          AI writes the script and scene prompts. The creator reviews and edits
-          before any video credits are used.
+          <strong>Viral Forge is built on one principle:</strong> test manually,
+          learn deeply, then automate carefully. We show the creative results,
+          lessons, and experiments without pretending AI is magic.
         </p>
       </div>
+    </section>
 
-      <div class="card">
-        <h3>Gate 3: Budget Approval</h3>
-        <p>
-          The system shows the estimated cost. Video generation only starts
-          after final approval.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Manual Prompt Mastery First</h2>
-    <p>
-      Before automation, Viral Forge focuses on testing Kling prompts manually.
-      The goal is to find repeatable prompt structures that create clean,
-      usable clips.
-    </p>
-    <p>
-      Automation should scale a proven creative process, not weak prompts.
-    </p>
-  </section>
-
-  <section>
-    <h2>Roadmap</h2>
-    <div class="cards">
-      <div class="card">
-        <h3>V1</h3>
-        <p>Manual review workflow, six generated scene clips, local saving.</p>
+    <!-- For Viewers -->
+    <section aria-labelledby="viewers-title">
+      <div class="section-intro">
+        <div>
+          <h2 id="viewers-title">For Viewers</h2>
+          <p>Follow along if you are interested in where AI meets content, taste, and creator leverage.</p>
+        </div>
+        <p class="section-kicker">Useful for makers, editors, founders, and curious creatives.</p>
       </div>
 
-      <div class="card">
-        <h3>V1.1</h3>
-        <p>Prompt scoring, rewrite suggestions, and reusable prompt templates.</p>
+      <div class="viewer-grid">
+        <div class="glass-panel" style="padding: 32px;">
+          <p style="font-size: 1.05rem;">
+            Viral Forge is for people who want to build with AI without losing
+            the human layer that makes creative work memorable.
+          </p>
+        </div>
+        <div class="glass-panel" style="padding: 32px;">
+          <ul class="info-list">
+            <li>AI video creation</li>
+            <li>Prompt engineering</li>
+            <li>Creator tools</li>
+            <li>Automation ideas</li>
+            <li>Short-form content experiments</li>
+            <li>Building with AI without losing human taste</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section id="roadmap" aria-labelledby="roadmap-title">
+      <div class="section-intro">
+        <div>
+          <h2 id="roadmap-title">Roadmap</h2>
+          <p>The channel grows in phases, moving from experiments to sharper systems and deeper lessons.</p>
+        </div>
+        <p class="section-kicker">Progressive, public, and creator-focused.</p>
       </div>
 
-      <div class="card">
-        <h3>V1.2</h3>
-        <p>Voiceover review gate and audio generation options.</p>
+      <div class="cards-grid">
+        <article class="glass-panel card">
+          <span class="card-label">Phase 1</span>
+          <h3>Manual AI Video Experiments</h3>
+          <p>Early creative tests focused on what AI can actually make compelling on screen.</p>
+        </article>
+
+        <article class="glass-panel card">
+          <span class="card-label">Phase 2</span>
+          <h3>Prompt Testing & Systems</h3>
+          <p>Learning which ideas, prompts, and patterns produce consistently better outputs.</p>
+        </article>
+
+        <article class="glass-panel card">
+          <span class="card-label">Phase 3</span>
+          <h3>Repeatable Workflows</h3>
+          <p>Turning scattered experiments into stronger habits and repeatable creative momentum.</p>
+        </article>
+
+        <article class="glass-panel card">
+          <span class="card-label">Phase 4</span>
+          <h3>Tutorials & Breakdowns</h3>
+          <p>Sharing what works, what fails, and what creators can actually apply for themselves.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Social Links -->
+    <section aria-labelledby="social-title">
+      <div class="section-intro">
+        <div>
+          <h2 id="social-title">Social Links</h2>
+          <p>Follow the project across platforms as the channel, experiments, and ideas keep evolving.</p>
+        </div>
+        <p class="section-kicker">Watch, follow, and track the build in public.</p>
       </div>
 
-      <div class="card">
-        <h3>V1.3</h3>
-        <p>Clip stitching, captions, voiceover sync, and final export.</p>
+      <div class="social-grid">
+        <article class="glass-panel social-panel">
+          <div>
+            <span class="card-label">Video</span>
+            <h3>YouTube</h3>
+            <p>Main channel hub for future uploads, experiments, and breakdowns.</p>
+          </div>
+          <a class="social-link" href="#">Open YouTube</a>
+        </article>
+
+        <article class="glass-panel social-panel">
+          <div>
+            <span class="card-label">Visual updates</span>
+            <h3>Instagram</h3>
+            <p>Follow short clips, visual ideas, and creative snapshots from the lab.</p>
+          </div>
+          <a class="social-link" href="https://www.instagram.com/viralforgelab/" target="_blank" rel="noreferrer">Open Instagram</a>
+        </article>
+
+        <article class="glass-panel social-panel">
+          <div>
+            <span class="card-label">Short-form</span>
+            <h3>TikTok</h3>
+            <p>Quick experiments, trend-aware tests, and fast creative formats.</p>
+          </div>
+          <a class="social-link" href="https://www.tiktok.com/@viralforgelab07" target="_blank" rel="noreferrer">Open TikTok</a>
+        </article>
+
+        <article class="glass-panel social-panel">
+          <div>
+            <span class="card-label">Build in public</span>
+            <h3>GitHub</h3>
+            <p>See the public site repo and follow the project as it evolves.</p>
+          </div>
+          <a class="social-link" href="https://github.com/viralforge-studio/viral-forge" target="_blank" rel="noreferrer">Open GitHub</a>
+        </article>
       </div>
-    </div>
-  </section>
+    </section>
+
+  </main>
 
   <footer>
-    <p>Viral Forge — Prompt mastery first. Automation second.</p>
+    <div class="shell footer-bar">
+      <p><strong>Viral Forge</strong></p>
+      <p>Human taste. AI tools. Better creative systems.</p>
+    </div>
   </footer>
 
 </body>
